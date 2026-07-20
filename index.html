@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="si" data-theme="light" data-lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Invitation</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&family=Noto+Sans+Sinhala:wght@300;400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<!--
+╔════════════════════════════════════════════════════╗
+║         ✏️  TEMPLATE CONFIG — js/config.js file එකේ  ║
+╚════════════════════════════════════════════════════╝
+-->
+
+<!-- ── FLOATING TOOLBAR ── -->
+<div class="floating-toolbar">
+  <button class="toolbar-btn" id="darkModeBtn" title="Dark / Light Mode" onclick="toggleDark()">🌙</button>
+  <button class="toolbar-btn" id="langBtn"     title="Language / භාෂාව"  onclick="toggleLang()">SI</button>
+  <button class="toolbar-btn"                  title="Screenshot"         onclick="takeScreenshot()">📸</button>
+  <button class="toolbar-btn"                  title="Music"              onclick="toggleMusic()">🎵</button>
+</div>
+
+<!-- ── MUSIC BAR ── -->
+<div id="musicBar">
+  <span class="music-note-anim">🎵</span>
+  <span class="music-label" id="musicLabel">Playing wedding music...</span>
+  <input type="range" class="music-vol" id="volSlider" min="0" max="1" step="0.05" value="0.4" oninput="setVol(this.value)">
+  <button class="mute-btn" id="muteBtn" onclick="toggleMute()">Mute</button>
+</div>
+
+<!-- ═══ SECTION 1: WELCOME ═══ -->
+<section id="welcome" class="section">
+  <canvas id="petalsCanvas"></canvas>
+  <div class="welcome-content section-inner">
+    <p class="welcome-subtitle" data-si="ඔබේ විවාහ මංගල්‍යයට සාදරයෙන් ඇරයුම් කෙරේ" data-en="You're invited to celebrate the wedding of">You're invited to celebrate the wedding of</p>
+    <div id="couplephoto"></div>
+    <h1 class="names-display" id="namesDisplay"></h1>
+    <div class="ornament">✦ ✦ ✦</div>
+    <p class="welcome-guest" id="welcomeGuest"></p>
+    <p class="scroll-hint" data-si="↓ &nbsp; scroll කරන්න &nbsp; ↓" data-en="↓ &nbsp; scroll to explore &nbsp; ↓">↓ &nbsp; scroll to explore &nbsp; ↓</p>
+  </div>
+</section>
+
+<!-- ═══ SECTION 2: INVITATION CARD ═══ -->
+<section id="invitation" class="section">
+  <div class="section-inner reveal">
+    <div class="card">
+      <p class="card-title" data-si="විවාහ ආරාධනා පත්‍රිකාව" data-en="Wedding Invitation">Wedding Invitation</p>
+      <div class="ornament">— ✦ —</div>
+      <h2 class="card-names" id="cardNames"></h2>
+      <div class="card-divider"></div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="detail-text">
+          <span class="detail-label" data-si="දිනය සහ වේලාව" data-en="Date & Time">Date & Time</span>
+          <span id="cardDate"></span>
+        </div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        </div>
+        <div class="detail-text">
+          <span class="detail-label" data-si="ස්ථානය" data-en="Venue">Venue</span>
+          <span id="cardVenue"></span>
+        </div>
+      </div>
+
+      <div class="action-btns">
+        <a id="mapsBtn" class="map-btn" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+          <span data-si="Google Maps" data-en="Google Maps">Google Maps</span>
+        </a>
+        <button class="cal-btn" onclick="saveToCalendar()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span data-si="Calendar සේව් කරන්න" data-en="Save to Calendar">Save to Calendar</span>
+        </button>
+        <button class="wa-btn" onclick="shareWhatsApp()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          <span data-si="WhatsApp Share" data-en="Share on WhatsApp">Share on WhatsApp</span>
+        </button>
+        <button class="dl-btn" onclick="takeScreenshot()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span data-si="Save Image" data-en="Save Image">Save Image</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 3: VOICE ═══ -->
+<section id="voice-section" class="section">
+  <div class="section-inner reveal">
+    <div class="voice-card">
+      <h2 class="voice-title" data-si="අපගේ ආරාධනාව ඇසීමට" data-en="Listen to Our Invitation">Listen to Our Invitation</h2>
+      <p class="voice-subtitle">PRESS PLAY TO HEAR A PERSONAL MESSAGE</p>
+      <audio id="voiceAudio" style="display:none;"></audio>
+      <button class="play-btn" id="playVoiceBtn" aria-label="Play">
+        <svg id="playIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <svg id="pauseIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+      </button>
+      <p class="voice-message" id="voiceMessage">"Listening to our special message for you..."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 4: COUNTDOWN ═══ -->
+<section id="countdown">
+  <div class="section-inner reveal">
+    <h2 class="countdown-title" data-si="සදාකාලික ජීවිතයට ගණන් කරමින්..." data-en="Counting down to forever...">Counting down to forever...</h2>
+    <div class="timer-grid">
+      <div class="timer-unit"><div class="timer-num" id="cd-days">--</div><div class="timer-label" data-si="දින" data-en="Days">Days</div></div>
+      <div class="timer-unit"><div class="timer-num" id="cd-hours">--</div><div class="timer-label" data-si="පැය" data-en="Hours">Hours</div></div>
+      <div class="timer-unit"><div class="timer-num" id="cd-mins">--</div><div class="timer-label" data-si="මිනිත්තු" data-en="Minutes">Minutes</div></div>
+      <div class="timer-unit"><div class="timer-num" id="cd-secs">--</div><div class="timer-label" data-si="තත්පර" data-en="Seconds">Seconds</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 5: AGENDA ═══ -->
+<section id="agenda" class="section">
+  <div class="section-inner">
+    <h2 class="section-title reveal"><span data-si="උත්සව" data-en="The">The</span> <em data-si="වැඩසටහන" data-en="Ceremony">Ceremony</em> <span data-si="" data-en="Programme">Programme</span></h2>
+    <div class="ornament reveal">— ✦ —</div>
+    <div class="timeline reveal" id="timelineEl"></div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 6: GALLERY ═══ -->
+<section id="gallery" class="section">
+  <div class="section-inner">
+    <h2 class="section-title reveal" style="color:var(--gold-light)"><span data-si="ආදර" data-en="Memory">Memory</span> <em data-si="මතකය" data-en="Lane">Lane</em></h2>
+    <div class="ornament reveal" style="color:var(--gold)">— ✦ —</div>
+    <div class="gallery-grid reveal" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 7: DRESS CODE ═══ -->
+<section id="dresscode">
+  <div class="section-inner reveal">
+    <h2 class="section-title"><span data-si="ඇඳුම්" data-en="Dress">Dress</span> <em data-si="සංග්‍රහය" data-en="Code">Code</em></h2>
+    <div class="ornament">— ✦ —</div>
+    <div class="dresscode-card" style="margin-top:1.5rem">
+      <p style="font-size:0.8rem;letter-spacing:0.15rem;text-transform:uppercase;color:var(--text-light);margin-bottom:0.5rem" data-si="තේමා වර්ණ" data-en="Theme Colours">Theme Colours</p>
+      <div class="swatch-row" id="swatchRow"></div>
+      <div class="card-divider"></div>
+      <p class="dresscode-note" id="dresscodeNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 8: RSVP ═══ -->
+<section id="rsvp" class="section">
+  <div class="section-inner reveal">
+    <h2 class="section-title" style="color:#FAF6F0"><span data-si="ඔබේ" data-en="Your">Your</span> <em data-si="සහභාගිත්වය" data-en="Presence">Presence</em></h2>
+    <p class="ornament">— ✦ —</p>
+    <p style="text-align:center;color:var(--gold-light);font-size:0.85rem;letter-spacing:0.05rem;margin-top:0.5rem">
+      <span data-si="කරුණාකර" data-en="Please let us know by">Please let us know by</span> <strong id="rsvpDeadline"></strong>
+    </p>
+    <div class="rsvp-form">
+      <div class="form-group">
+        <label class="form-label" data-si="ඔබේ සම්පූර්ණ නම" data-en="Your Full Name">Your Full Name</label>
+        <input type="text" class="form-input" id="rsvpName" placeholder="e.g. Nimal Perera">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-si="වැඩිහිටියන් ගණන" data-en="Number of Adults">Number of Adults</label>
+        <select class="form-select" id="rsvpAdults">
+          <option value="1">1 Adult</option><option value="2">2 Adults</option>
+          <option value="3">3 Adults</option><option value="4">4 Adults</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-si="ළමුන් ගණන (අවු.12ට අඩු)" data-en="Children (Under 12)">Children (Under 12)</label>
+        <select class="form-select" id="rsvpKids">
+          <option value="0">No children</option><option value="1">1 child</option>
+          <option value="2">2 children</option><option value="3">3 children</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-si="ඔබට එන්න පුළුවන්ද?" data-en="Will you be attending?">Will you be attending?</label>
+        <div class="attend-choice">
+          <button class="attend-btn selected" id="btnYes" onclick="selectAttend('yes')">
+            <span data-si="✓ ඔව්, එන්නම්!" data-en="✓ Yes, I'll be there!">✓ Yes, I'll be there!</span>
+          </button>
+          <button class="attend-btn" id="btnNo" onclick="selectAttend('no')">
+            <span data-si="✗ එන්න බෑ" data-en="✗ Can't make it">✗ Can't make it</span>
+          </button>
+        </div>
+      </div>
+      <button class="submit-btn" onclick="submitRSVP()">
+        <span data-si="RSVP තහවුරු කරන්න" data-en="Confirm RSVP">Confirm RSVP</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SECTION 9: GUEST BOOK ═══ -->
+<section id="guestbook" class="section">
+  <div class="section-inner">
+    <h2 class="section-title reveal"><span data-si="Digital" data-en="Digital">Digital</span> <em data-si="ආගන්තුක පොත" data-en="Guest Book">Guest Book</em></h2>
+    <div class="ornament reveal">— ✦ —</div>
+    <div class="guestbook-form reveal">
+      <input type="text" class="gb-input" id="gbName" placeholder="Your name / ඔබේ නම">
+      <textarea class="gb-textarea" id="gbMsg" placeholder="Leave your wishes & blessings... / ඔබේ සුබ පැතුම් ලියන්න..."></textarea>
+      <button class="gb-submit" onclick="addMessage()">
+        <span data-si="පණිවිඩයක් තබන්න 💌" data-en="Leave a Message 💌">Leave a Message 💌</span>
+      </button>
+    </div>
+    <div class="messages-list" id="messagesList"></div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">🎉</div>
+    <h3 class="modal-title" id="modalTitle">Thank You!</h3>
+    <p class="modal-text" id="modalText"></p>
+    <button class="modal-close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<!-- SCREENSHOT OVERLAY -->
+<div id="screenshotOverlay">
+  <img id="screenshotPreview" src="" alt="Screenshot preview">
+  <div class="ss-actions">
+    <button class="ss-btn ss-dl" onclick="downloadScreenshot()">⬇ Download</button>
+    <button class="ss-btn ss-cl" onclick="closeScreenshot()">✕ Close</button>
+  </div>
+</div>
+
+<!-- ════════ JAVASCRIPT ════════ -->
+<script src="js/config.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
